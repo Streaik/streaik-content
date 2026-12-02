@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Streaik.Content/Streaik.Content.csproj" />
+    <Project Path="src/Streaik.Content.AzureBlob/Streaik.Content.AzureBlob.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Streaik.Content.AzureAuth/Streaik.Content.AzureAuth.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Streaik.Content.Tests/Streaik.Content.Tests.csproj" />
+  </Folder>
+</Solution>
