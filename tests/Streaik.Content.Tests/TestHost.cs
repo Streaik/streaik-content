@@ -14,6 +14,8 @@ namespace Streaik.Content.Tests;
 
 internal sealed class TestHost(WebApplication app) : IAsyncDisposable
 {
+    public IServiceProvider Services => app.Services;
+
     public static async Task<TestHost> StartAsync(IContentStore store, ILegacyConversationAttachments? attachments = null,
         EntraContentAccess? entra = null, int maxBytes = 65536)
     {
@@ -74,7 +76,7 @@ internal sealed class TestHost(WebApplication app) : IAsyncDisposable
     }
 }
 
-internal sealed class MemoryStore : IContentStore
+internal sealed class MemoryStore(string? terminalMarker = null) : IContentStore
 {
     private readonly object _gate = new();
     private readonly Dictionary<(string Owner, ContentKind Kind, string Id), StoredContent> _data = [];
@@ -90,7 +92,7 @@ internal sealed class MemoryStore : IContentStore
             var ordered = _data.Where(item => item.Key.Owner == owner.Key && item.Key.Kind == kind)
                 .Select(item => item.Value.Entry).OrderBy(entry => entry.Id, StringComparer.Ordinal)
                 .Where(entry => continuation is null || string.CompareOrdinal(entry.Id, continuation) > 0).Take(pageSize + 1).ToArray();
-            return Task.FromResult(new StorePage(ordered.Take(pageSize).ToArray(), ordered.Length > pageSize ? ordered[pageSize - 1].Id : null));
+            return Task.FromResult(new StorePage(ordered.Take(pageSize).ToArray(), ordered.Length > pageSize ? ordered[pageSize - 1].Id : terminalMarker));
         }
     }
 

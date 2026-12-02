@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Streaik.Content.Tests;
@@ -84,6 +86,26 @@ public sealed class ContentApiTests
         Assert.Equal("m", hit["messageId"]!.GetValue<string>());
         Assert.Equal("A bright BLUE sky", hit["snippet"]!.GetValue<string>());
         Assert.Empty((await Read(await stranger.GetAsync(search)))["items"]!.AsArray());
+    }
+
+    [Fact]
+    public async Task EmptyStoreMarkersEndPaginationAndPreviouslyIssuedEmptyCursorsAreRejected()
+    {
+        await using var host = await TestHost.StartAsync(new MemoryStore(terminalMarker: ""));
+        using var client = host.Client();
+        const string root = "/v1/conversations";
+        await ExpectCreate(client, root, """{"id":"only","messages":[]}""");
+        var page = await Read(await client.GetAsync(root));
+        Assert.Single(page["items"]!.AsArray());
+        Assert.Null(page["nextCursor"]);
+        var search = await Read(await client.GetAsync(root + "/search?query=missing"));
+        Assert.Empty(search["items"]!.AsArray());
+        Assert.Null(search["nextCursor"]);
+
+        var owner = ContentOwner.FromSubject("test", "alice");
+        var oldCursor = host.Services.GetRequiredService<IDataProtectionProvider>()
+            .CreateProtector("Streaik.Content.V1.Cursor", owner.Key, "conversations").Protect("");
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync(root + "?cursor=" + oldCursor)).StatusCode);
     }
 
     [Fact]
