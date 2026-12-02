@@ -140,7 +140,7 @@ public sealed class AzureCompatibilityTests
     }
 
     private static string LegacyJson(string hash) =>
-        $$"""{"id":"legacy","messages":[{"id":"old","role":"user","parts":[{"type":"file","url":"aihappey-attachment:sha256:{{hash}}","mediaType":"image/png","futureField":true}]}],"metadata":{"name":"Legacy 🧪"}}""";
+        $$$"""{"id":"legacy","messages":[{"id":"old","role":"user","parts":[{"type":"file","url":"aihappey-attachment:sha256:{{{hash}}}","mediaType":"image/png","futureField":true}]}],"metadata":{"name":"Legacy 🧪"}}""";
 
     private sealed class AttachmentFixture(ContentOwner expected) : ILegacyConversationAttachments
     {
