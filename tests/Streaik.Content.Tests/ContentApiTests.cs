@@ -167,7 +167,8 @@ public sealed class ContentApiTests
         Assert.Contains(append["parameters"]!.AsArray(), parameter => parameter?["name"]?.GetValue<string>() == "If-Match");
         var scalar = await client.GetStringAsync("/scalar/v1");
         Assert.Contains("scalar", scalar, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("/openapi/v1.json", scalar);
+        Assert.Contains("\"url\":\"openapi/v1.json\"", scalar); // Scalar resolves it against the app base path.
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/scalar/scalar.aspnetcore.js")).StatusCode);
     }
 
     internal static StringContent Json(string value) => new(value, Encoding.UTF8, "application/json");
