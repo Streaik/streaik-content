@@ -17,6 +17,7 @@ public static class ContentKinds
 
 public sealed record ContentEntry(string Id, string ETag, DateTimeOffset UpdatedAt, IReadOnlyDictionary<string, string> Metadata);
 public sealed record StoredContent(ContentEntry Entry, ReadOnlyMemory<byte> Json);
+/// <summary>Continuation is null at the end. An empty Items list may still have a continuation.</summary>
 public sealed record StorePage(IReadOnlyList<ContentEntry> Items, string? Continuation);
 public enum WriteStatus { Written, Missing, PreconditionFailed }
 public sealed record StoreWrite(WriteStatus Status, string? ETag = null);

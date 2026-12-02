@@ -26,7 +26,9 @@ public sealed class AzureBlobContentStore(BlobContainerClient content, BlobConta
                 items.Add(Entry(id, etag, item.Blob.Properties.LastModified, item.Blob.Metadata));
             }
 
-            return new StorePage(items, page.ContinuationToken);
+            // Azure can return an empty NextMarker on the final page.
+            var next = page.ContinuationToken;
+            return new StorePage(items, string.IsNullOrEmpty(next) ? null : next);
         }
         return new StorePage([], null);
     }

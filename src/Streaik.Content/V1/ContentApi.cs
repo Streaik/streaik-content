@@ -261,14 +261,20 @@ public static partial class ContentApi
     private static IDataProtector Protector(HttpContext http, ContentOwner owner, string audience) =>
         http.RequestServices.GetRequiredService<IDataProtectionProvider>().CreateProtector("Streaik.Content.V1.Cursor", owner.Key, audience);
     private static string? Cursor(HttpContext http, ContentOwner owner, string audience, string? marker) =>
-        marker is null ? null : Protector(http, owner, audience).Protect(marker);
+        string.IsNullOrEmpty(marker) ? null : Protector(http, owner, audience).Protect(marker);
 
     private static bool TryContinuation(HttpContext http, ContentOwner owner, string audience, string? cursor, out string? marker)
     {
         marker = null;
         if (cursor is null) return true;
         if (cursor.Length is 0 or > 4096) return false;
-        try { marker = Protector(http, owner, audience).Unprotect(cursor); return true; }
+        try
+        {
+            var decoded = Protector(http, owner, audience).Unprotect(cursor);
+            if (decoded.Length == 0) return false; // An old terminal cursor must not restart the listing.
+            marker = decoded;
+            return true;
+        }
         catch (Exception e) when (e is CryptographicException or FormatException) { return false; }
     }
 
